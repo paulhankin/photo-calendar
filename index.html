@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo Calendar Studio</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span class="bm-a"></span><span class="bm-b"></span>
+      </div>
+      <div>
+        <h1 data-i18n="appTitle">Photo Calendar Studio</h1>
+        <p class="topbar-sub" data-i18n="topbarSub">500 &times; 600 mm print layout &middot; Photos stay private in your browser</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button id="langEnBtn" class="lang-btn active" type="button" data-lang="en">EN</button>
+        <button id="langDeBtn" class="lang-btn" type="button" data-lang="de">DE</button>
+      </div>
+      <span id="photoProgressBadge" class="status-pill">0 / 12 photos</span>
+      <button id="openExportBtn" class="btn btn-primary" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span data-i18n="downloadBtn">Download for Printing</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Sidebar Controls -->
+    <aside class="sidebar">
+      <!-- 1. Calendar Details -->
+      <section class="panel">
+        <h2 class="panel-title" data-i18n="detailsTitle">Calendar Details</h2>
+
+        <div class="field-row">
+          <label class="field grow">
+            <span data-i18n="titleLabel">Title</span>
+            <input id="titleInput" type="text" value="2027" placeholder="e.g. Smith Family Year 2027" maxlength="60" />
+          </label>
+          <label class="field year-field">
+            <span data-i18n="yearLabel">Year</span>
+            <input id="yearInput" type="number" value="2027" min="1900" max="2100" />
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label class="field grow">
+            <span data-i18n="holidaysLabel">Public Holidays</span>
+            <select id="holidayPresetSelect">
+              <option value="swiss" data-i18n="holidaySwiss">Swiss Standard</option>
+              <option value="zurich" data-i18n="holidayZurich">Zurich (incl. Sechseläuten &amp; Knabenschiessen)</option>
+              <option value="none" data-i18n="holidayNone">None</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <span data-i18n="colorLabel">Colour Scheme</span>
+            <button id="resetHueBtn" class="link-btn" type="button" data-i18n="resetDefault">Reset default</button>
+          </div>
+          <div id="colorSwatches" class="swatches" role="group" aria-label="Preset colours"></div>
+          <input id="hueSlider" class="hue-slider" type="range" min="0" max="1" step="0.005" value="0" aria-label="Hue shift" />
+        </div>
+      </section>
+
+      <!-- 2. Photos -->
+      <section class="panel">
+        <div class="panel-header-row">
+          <h2 class="panel-title" data-i18n="photosTitle">12 Monthly Photos</h2>
+          <div class="panel-header-actions">
+            <button id="bulkUploadBtn" class="btn btn-secondary btn-sm" type="button" data-i18n="addPhotosBtn">+ Add Photos</button>
+            <button id="clearPhotosBtn" class="link-btn danger-link" type="button" data-i18n="clearAllBtn" hidden>Clear all</button>
+          </div>
+        </div>
+        <p class="hint" data-i18n="photosHint">Drop photos onto any month, or drag months onto each other to swap.</p>
+
+        <input id="bulkFileInput" type="file" accept="image/*" multiple hidden />
+        <input id="singleFileInput" type="file" accept="image/*" hidden />
+
+        <div id="monthPhotoGrid" class="month-grid"></div>
+
+        <!-- Inline Framing Controls when a filled month is selected -->
+        <div id="framingPanel" class="framing-panel" hidden>
+          <div class="framing-header">
+            <strong id="framingMonthLabel">January</strong>
+            <button id="closeFramingBtn" class="icon-btn" type="button" title="Done framing">&times;</button>
+          </div>
+          <p class="framing-tip" data-i18n="framingTip">Drag directly on the photo in the preview to reposition.</p>
+          <label class="field zoom-field">
+            <div class="field-label-row">
+              <span data-i18n="zoomLabel">Zoom</span>
+              <span id="zoomValueLabel" class="mono-val">1.00&times;</span>
+            </div>
+            <input id="zoomSlider" type="range" min="1" max="3" step="0.02" value="1" />
+          </label>
+          <div class="framing-actions">
+            <button id="rotatePhotoBtn" class="btn btn-secondary btn-sm" type="button" data-i18n="rotateBtn">Rotate 90&deg;</button>
+            <button id="resetFrameBtn" class="btn btn-secondary btn-sm" type="button" data-i18n="resetBtn">Reset</button>
+            <button id="replacePhotoBtn" class="btn btn-secondary btn-sm" type="button" data-i18n="replaceBtn">Replace</button>
+            <button id="removePhotoBtn" class="btn btn-danger-subtle btn-sm" type="button" data-i18n="removeBtn">Remove</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Birthdays -->
+      <section class="panel">
+        <div class="panel-header-row">
+          <h2 class="panel-title" data-i18n="birthdaysTitle">Birthdays</h2>
+          <span id="birthdayCount" class="muted-count">0 added</span>
+        </div>
+
+        <form id="birthdayForm" class="birthday-form">
+          <select id="bdayMonth" aria-label="Birthday month"></select>
+          <input id="bdayDay" type="number" min="1" max="31" value="1" aria-label="Birthday day" />
+          <input id="bdayName" type="text" placeholder="Name" maxlength="24" aria-label="Person's name" required />
+          <button class="btn btn-secondary btn-sm" type="submit" data-i18n="addBtn">Add</button>
+        </form>
+
+        <ul id="birthdayList" class="birthday-list"></ul>
+      </section>
+    </aside>
+
+    <!-- Right Live Interactive Preview -->
+    <section class="stage">
+      <div class="stage-canvas-wrap" id="stageDropZone">
+        <canvas id="previewCanvas" width="1500" height="1800"></canvas>
+      </div>
+      <div class="stage-footer">
+        <span id="stageHint" data-i18n="stageHint">Click any photo square to upload or drag to pan &middot; Exact 1:1 square photo frames</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Export Modal -->
+  <div id="exportModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+      <div class="modal-header">
+        <h2 id="exportModalTitle" data-i18n="exportTitle">Download Calendar for Printing</h2>
+        <button id="closeExportModalBtn" class="icon-btn" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="missingPhotosWarning" class="notice-banner" hidden>
+          <strong data-i18n="notePrefix">Note:</strong> <span id="missingPhotosText"></span> <span data-i18n="missingSuffix">Empty slots will show a subtle dotted outline.</span>
+        </div>
+
+        <div class="field">
+          <span data-i18n="formatLabel">File Format</span>
+          <div class="radio-cards">
+            <label class="radio-card">
+              <input type="radio" name="exportFormat" value="jpeg" checked />
+              <div>
+                <strong data-i18n="jpegTitle">JPEG (High Quality)</strong>
+                <small data-i18n="jpegDesc">Recommended for print shops &middot; Smaller file, 96% quality</small>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="exportFormat" value="png" />
+              <div>
+                <strong data-i18n="pngTitle">PNG (Lossless)</strong>
+                <small data-i18n="pngDesc">Crisp pixel-exact text &middot; Larger file size</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="field">
+          <span data-i18n="resLabel">Print Resolution (500 &times; 600 mm)</span>
+          <div class="radio-cards">
+            <label class="radio-card">
+              <input type="radio" name="exportDpi" value="406" checked />
+              <div>
+                <strong data-i18n="dpi406Title">Full Print &mdash; 8000 &times; 9600 px (406 DPI)</strong>
+                <small data-i18n="dpi406Desc">Original 16 px/mm studio master (desktop recommended)</small>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="exportDpi" value="300" />
+              <div>
+                <strong data-i18n="dpi300Title">Standard Print &mdash; 5906 &times; 7087 px (300 DPI)</strong>
+                <small data-i18n="dpi300Desc">Print-shop standard &middot; Faster on older/mobile devices</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="exportShowMonthNames" type="checkbox" checked />
+          <span data-i18n="includeMonthNames">Include white month names &amp; drop shadows over photos</span>
+        </label>
+
+        <div id="exportProgress" class="export-progress" hidden>
+          <div class="spinner"></div>
+          <span id="exportProgressText">Rendering full-resolution calendar&hellip;</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="cancelExportBtn" class="btn btn-secondary" type="button" data-i18n="cancelBtn">Cancel</button>
+        <button id="confirmExportBtn" class="btn btn-primary" type="button" data-i18n="confirmExportBtn">Render &amp; Download</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
