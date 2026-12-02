@@ -9,7 +9,6 @@ import {
   clampPhotoPan,
   ensureFontsLoaded,
   renderCalendar,
-  patchPngDpi,
   patchJpegDpi,
 } from './renderer.js';
 
@@ -46,31 +45,14 @@ const I18N = {
     namePlaceholder: 'Name',
     addBtn: 'Add',
     stageHint: 'Click any photo square to upload or drag to pan · Exact 1:1 square photo frames',
-    exportTitle: 'Download Calendar for Printing',
-    notePrefix: 'Note:',
-    missingSuffix: 'Empty slots will show a subtle dotted outline.',
-    formatLabel: 'File Format',
-    jpegTitle: 'JPEG (High Quality)',
-    jpegDesc: 'Recommended for print shops · Smaller file, 96% quality',
-    pngTitle: 'PNG (Lossless)',
-    pngDesc: 'Crisp pixel-exact text · Larger file size',
-    resLabel: 'Print Resolution (500 × 600 mm)',
-    dpi406Title: 'Full Print — 8000 × 9600 px (406 DPI)',
-    dpi406Desc: 'Original 16 px/mm studio master (desktop recommended)',
-    dpi300Title: 'Standard Print — 5906 × 7087 px (300 DPI)',
-    dpi300Desc: 'Print-shop standard · Faster on older/mobile devices',
-    includeMonthNames: 'Include white month names & drop shadows over photos',
-    cancelBtn: 'Cancel',
-    confirmExportBtn: 'Render & Download',
     photosBadge: (n) => `${n} / 12 photos`,
     birthdaysCount: (n) => `${n} added`,
     birthdaysEmpty: 'No birthdays added yet.',
-    missingPhotos: (n) => `${n} month${n === 1 ? ' still has' : 's still have'} no photo.`,
+    missingPhotosConfirm: (n) => `${n} month${n === 1 ? ' still has' : 's still have'} no photo. Download anyway?`,
     clearConfirm: 'Remove all uploaded photos?',
     loadImgErr: (name) => `Could not load "${name}". Please try a JPEG, PNG, or WebP photo.`,
-    renderingProgress: 'Rendering full-resolution print canvas…',
-    encodingProgress: (fmt, w, h) => `Encoding ${fmt} (${w} × ${h} px)…`,
-    memErr: 'Browser canvas memory limit reached. Try Standard Print (300 DPI).',
+    renderingBtn: 'Rendering…',
+    memErr: 'Browser canvas memory limit reached while rendering 8000 × 9600 px.',
     exportFailed: (msg) => `Export failed: ${msg}`,
     defaultFilePrefix: 'photo-calendar',
     swatches: [
@@ -112,31 +94,14 @@ const I18N = {
     namePlaceholder: 'Name',
     addBtn: 'Hinzufügen',
     stageHint: 'Auf ein Fotofeld klicken zum Hochladen oder ziehen zum Verschieben · Exakt quadratisch (1:1)',
-    exportTitle: 'Kalender für den Druck herunterladen',
-    notePrefix: 'Hinweis:',
-    missingSuffix: 'Leere Felder erhalten einen feinen gepunkteten Rahmen.',
-    formatLabel: 'Dateiformat',
-    jpegTitle: 'JPEG (Hohe Qualität)',
-    jpegDesc: 'Empfohlen für Druckereien · Kleinere Datei, 96 % Qualität',
-    pngTitle: 'PNG (Verlustfrei)',
-    pngDesc: 'Gestochen scharfer Text · Grössere Datei',
-    resLabel: 'Druckauflösung (500 × 600 mm)',
-    dpi406Title: 'Volle Druckqualität — 8000 × 9600 px (406 DPI)',
-    dpi406Desc: 'Original 16 px/mm Studio-Master (für Desktop empfohlen)',
-    dpi300Title: 'Standard-Druck — 5906 × 7087 px (300 DPI)',
-    dpi300Desc: 'Druckerei-Standard · Schneller auf älteren/mobilen Geräten',
-    includeMonthNames: 'Weisse Monatsnamen mit Schatten über den Fotos anzeigen',
-    cancelBtn: 'Abbrechen',
-    confirmExportBtn: 'Erstellen & Herunterladen',
     photosBadge: (n) => `${n} / 12 Fotos`,
     birthdaysCount: (n) => `${n} eingetragen`,
     birthdaysEmpty: 'Noch keine Geburtstage eingetragen.',
-    missingPhotos: (n) => `${n} ${n === 1 ? 'Monat hat' : 'Monate haben'} noch kein Foto.`,
+    missingPhotosConfirm: (n) => `${n} ${n === 1 ? 'Monat hat' : 'Monate haben'} noch kein Foto. Trotzdem herunterladen?`,
     clearConfirm: 'Alle hochgeladenen Fotos entfernen?',
     loadImgErr: (name) => `Konnte "${name}" nicht laden. Bitte ein JPEG-, PNG- oder WebP-Foto verwenden.`,
-    renderingProgress: 'Druckdatei wird in voller Auflösung gerendert…',
-    encodingProgress: (fmt, w, h) => `${fmt} wird erstellt (${w} × ${h} px)…`,
-    memErr: 'Speicherlimit des Browsers erreicht. Bitte Standard-Druck (300 DPI) versuchen.',
+    renderingBtn: 'Wird erstellt…',
+    memErr: 'Speicherlimit des Browsers beim Rendern (8000 × 9600 px) erreicht.',
     exportFailed: (msg) => `Export fehlgeschlagen: ${msg}`,
     defaultFilePrefix: 'fotokalender',
     swatches: [
@@ -224,16 +189,10 @@ const els = {
   birthdayCount: document.getElementById('birthdayCount'),
   previewCanvas: document.getElementById('previewCanvas'),
   stageHint: document.getElementById('stageHint'),
-  openExportBtn: document.getElementById('openExportBtn'),
-  exportModal: document.getElementById('exportModal'),
-  closeExportModalBtn: document.getElementById('closeExportModalBtn'),
-  cancelExportBtn: document.getElementById('cancelExportBtn'),
-  confirmExportBtn: document.getElementById('confirmExportBtn'),
-  missingPhotosWarning: document.getElementById('missingPhotosWarning'),
-  missingPhotosText: document.getElementById('missingPhotosText'),
-  exportShowMonthNames: document.getElementById('exportShowMonthNames'),
-  exportProgress: document.getElementById('exportProgress'),
-  exportProgressText: document.getElementById('exportProgressText'),
+  downloadBtn: document.getElementById('downloadBtn'),
+  downloadIcon: document.getElementById('downloadIcon'),
+  downloadSpinner: document.getElementById('downloadSpinner'),
+  downloadBtnLabel: document.getElementById('downloadBtnLabel'),
 };
 
 // --- Persistence (title, year, hue, holidays, birthdays) ---
@@ -815,36 +774,19 @@ function renderBirthdayList() {
   });
 }
 
-// --- Print Export ---
-
-function openExportModal() {
-  const filledCount = Object.keys(state.photos).length;
-  const missing = 12 - filledCount;
-  if (missing > 0) {
-    els.missingPhotosWarning.hidden = false;
-    els.missingPhotosText.textContent = t().missingPhotos(missing);
-  } else {
-    els.missingPhotosWarning.hidden = true;
-  }
-  els.exportShowMonthNames.checked = state.showMonthNames;
-  els.exportProgress.hidden = true;
-  els.confirmExportBtn.disabled = false;
-  els.exportModal.hidden = false;
-}
-
-function closeExportModal() {
-  els.exportModal.hidden = true;
-}
+// --- Print Export (Fixed High-Quality JPEG at 406 DPI / 8000 x 9600 px) ---
 
 async function runPrintExport() {
   const dict = t();
-  const format = document.querySelector('input[name="exportFormat"]:checked')?.value || 'jpeg';
-  const dpiChoice = Number(document.querySelector('input[name="exportDpi"]:checked')?.value || '406');
-  const showMonthNames = els.exportShowMonthNames.checked;
+  const missing = 12 - Object.keys(state.photos).length;
+  if (missing > 0 && !confirm(dict.missingPhotosConfirm(missing))) {
+    return;
+  }
 
-  els.confirmExportBtn.disabled = true;
-  els.exportProgress.hidden = false;
-  els.exportProgressText.textContent = dict.renderingProgress;
+  els.downloadBtn.disabled = true;
+  els.downloadIcon.hidden = true;
+  els.downloadSpinner.hidden = false;
+  els.downloadBtnLabel.textContent = dict.renderingBtn;
 
   // Yield a frame so the spinner renders before heavy canvas work
   await new Promise((r) => setTimeout(r, 40));
@@ -852,9 +794,9 @@ async function runPrintExport() {
   try {
     await ensureFontsLoaded();
 
-    const pixPerMM = dpiChoice === 406 ? 16 : 300 / 25.4;
-    const width = Math.round(PAGE_WIDTH_MM * pixPerMM);
-    const height = Math.round(PAGE_HEIGHT_MM * pixPerMM);
+    const pixPerMM = 16; // 406 DPI (8000 x 9600 px for 500 x 600 mm)
+    const width = PAGE_WIDTH_MM * pixPerMM;
+    const height = PAGE_HEIGHT_MM * pixPerMM;
 
     const exportCanvas = document.createElement('canvas');
     exportCanvas.width = width;
@@ -862,27 +804,19 @@ async function runPrintExport() {
 
     renderCalendar(
       exportCanvas,
-      { ...state, showMonthNames },
+      { ...state, showMonthNames: true },
       { isPreview: false, selectedMonth: null, showEmptyHints: false },
     );
 
-    els.exportProgressText.textContent = dict.encodingProgress(format.toUpperCase(), width, height);
-    await new Promise((r) => setTimeout(r, 30));
+    await new Promise((r) => setTimeout(r, 20));
 
-    const mime = format === 'png' ? 'image/png' : 'image/jpeg';
-    const quality = format === 'jpeg' ? 0.96 : undefined;
-
-    let blob = await new Promise((resolve) => exportCanvas.toBlob(resolve, mime, quality));
+    let blob = await new Promise((resolve) => exportCanvas.toBlob(resolve, 'image/jpeg', 0.96));
     if (!blob) {
       throw new Error(dict.memErr);
     }
 
-    // Patch physical DPI metadata so print services automatically detect 500 x 600 mm
-    if (format === 'png') {
-      blob = await patchPngDpi(blob, pixPerMM);
-    } else {
-      blob = await patchJpegDpi(blob, pixPerMM);
-    }
+    // Patch physical JFIF DPI metadata (406 DPI) so print services detect 500 x 600 mm
+    blob = await patchJpegDpi(blob, pixPerMM);
 
     // Release offscreen canvas memory
     exportCanvas.width = 1;
@@ -893,13 +827,12 @@ async function runPrintExport() {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
-    const ext = format === 'png' ? 'png' : 'jpg';
     const baseName = !safeTitle
       ? `${dict.defaultFilePrefix}-${yearStr}`
       : safeTitle.includes(yearStr)
         ? safeTitle
         : `${safeTitle}-${yearStr}`;
-    const filename = `${baseName}.${ext}`;
+    const filename = `${baseName}.jpg`;
 
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -909,13 +842,14 @@ async function runPrintExport() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
-
-    closeExportModal();
   } catch (err) {
     console.error('Export failed:', err);
     alert(dict.exportFailed(err.message || err));
-    els.confirmExportBtn.disabled = false;
-    els.exportProgress.hidden = true;
+  } finally {
+    els.downloadBtn.disabled = false;
+    els.downloadIcon.hidden = false;
+    els.downloadSpinner.hidden = true;
+    els.downloadBtnLabel.textContent = t().downloadBtn;
   }
 }
 
@@ -1062,20 +996,8 @@ function bindEvents() {
     scheduleRender();
   });
 
-  // Export modal
-  els.openExportBtn.addEventListener('click', openExportModal);
-  els.closeExportModalBtn.addEventListener('click', closeExportModal);
-  els.cancelExportBtn.addEventListener('click', closeExportModal);
-  els.exportModal.addEventListener('click', (e) => {
-    if (e.target === els.exportModal) closeExportModal();
-  });
-  els.confirmExportBtn.addEventListener('click', runPrintExport);
-
-  // Sync month names preview when toggled inside export modal
-  els.exportShowMonthNames.addEventListener('change', () => {
-    state.showMonthNames = els.exportShowMonthNames.checked;
-    scheduleRender();
-  });
+  // Direct one-click high-quality 406 DPI JPEG download
+  els.downloadBtn.addEventListener('click', runPrintExport);
 
   setupPreviewInteractions();
 }

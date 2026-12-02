@@ -9,7 +9,7 @@ All image processing runs locally in the browser — photos are never uploaded t
 - **12 Exact Square Photo Frames (`85.75 × 85.75 mm`)** — bulk upload, drag-and-drop onto any month, drag between months to swap, interactive pan, zoom, and 90° rotation directly on the live preview
 - **Custom Title, Year & Birthdays** — works for any year, with automatic Swiss public holiday computation (Standard Swiss, Zurich, or None) and saved birthday list
 - **Classic Single-Colour Theme** — default light-blue/pink palette plus preset swatches and continuous hue slider
-- **Print-Ready Export** — renders at full **8000 × 9600 px (406 DPI)** or **5906 × 7087 px (300 DPI)** as JPEG or lossless PNG with embedded physical DPI metadata (`JFIF` / PNG `pHYs`) so print services automatically detect 500 × 600 mm
+- **Print-Ready Export** — one-click high-quality JPEG (96%) at full **8000 × 9600 px (406 DPI · 16 px/mm)** with embedded `JFIF` DPI metadata so print services automatically detect 500 × 600 mm
 
 ## Running Locally
 

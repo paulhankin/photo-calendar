@@ -24,13 +24,14 @@
         <button id="langDeBtn" class="lang-btn" type="button" data-lang="de">DE</button>
       </div>
       <span id="photoProgressBadge" class="status-pill">0 / 12 photos</span>
-      <button id="openExportBtn" class="btn btn-primary" type="button">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <button id="downloadBtn" class="btn btn-primary" type="button">
+        <svg id="downloadIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
           <polyline points="7 10 12 15 17 10"/>
           <line x1="12" y1="15" x2="12" y2="3"/>
         </svg>
-        <span data-i18n="downloadBtn">Download for Printing</span>
+        <span id="downloadSpinner" class="spinner btn-spinner" hidden></span>
+        <span id="downloadBtnLabel" data-i18n="downloadBtn">Download for Printing</span>
       </button>
     </div>
   </header>
@@ -141,77 +142,6 @@
       </div>
     </section>
   </main>
-
-  <!-- Export Modal -->
-  <div id="exportModal" class="modal-backdrop" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
-      <div class="modal-header">
-        <h2 id="exportModalTitle" data-i18n="exportTitle">Download Calendar for Printing</h2>
-        <button id="closeExportModalBtn" class="icon-btn" type="button" aria-label="Close">&times;</button>
-      </div>
-
-      <div class="modal-body">
-        <div id="missingPhotosWarning" class="notice-banner" hidden>
-          <strong data-i18n="notePrefix">Note:</strong> <span id="missingPhotosText"></span> <span data-i18n="missingSuffix">Empty slots will show a subtle dotted outline.</span>
-        </div>
-
-        <div class="field">
-          <span data-i18n="formatLabel">File Format</span>
-          <div class="radio-cards">
-            <label class="radio-card">
-              <input type="radio" name="exportFormat" value="jpeg" checked />
-              <div>
-                <strong data-i18n="jpegTitle">JPEG (High Quality)</strong>
-                <small data-i18n="jpegDesc">Recommended for print shops &middot; Smaller file, 96% quality</small>
-              </div>
-            </label>
-            <label class="radio-card">
-              <input type="radio" name="exportFormat" value="png" />
-              <div>
-                <strong data-i18n="pngTitle">PNG (Lossless)</strong>
-                <small data-i18n="pngDesc">Crisp pixel-exact text &middot; Larger file size</small>
-              </div>
-            </label>
-          </div>
-        </div>
-
-        <div class="field">
-          <span data-i18n="resLabel">Print Resolution (500 &times; 600 mm)</span>
-          <div class="radio-cards">
-            <label class="radio-card">
-              <input type="radio" name="exportDpi" value="406" checked />
-              <div>
-                <strong data-i18n="dpi406Title">Full Print &mdash; 8000 &times; 9600 px (406 DPI)</strong>
-                <small data-i18n="dpi406Desc">Original 16 px/mm studio master (desktop recommended)</small>
-              </div>
-            </label>
-            <label class="radio-card">
-              <input type="radio" name="exportDpi" value="300" />
-              <div>
-                <strong data-i18n="dpi300Title">Standard Print &mdash; 5906 &times; 7087 px (300 DPI)</strong>
-                <small data-i18n="dpi300Desc">Print-shop standard &middot; Faster on older/mobile devices</small>
-              </div>
-            </label>
-          </div>
-        </div>
-
-        <label class="checkbox-row">
-          <input id="exportShowMonthNames" type="checkbox" checked />
-          <span data-i18n="includeMonthNames">Include white month names &amp; drop shadows over photos</span>
-        </label>
-
-        <div id="exportProgress" class="export-progress" hidden>
-          <div class="spinner"></div>
-          <span id="exportProgressText">Rendering full-resolution calendar&hellip;</span>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button id="cancelExportBtn" class="btn btn-secondary" type="button" data-i18n="cancelBtn">Cancel</button>
-        <button id="confirmExportBtn" class="btn btn-primary" type="button" data-i18n="confirmExportBtn">Render &amp; Download</button>
-      </div>
-    </div>
-  </div>
 
   <script type="module" src="./app.js"></script>
 </body>
